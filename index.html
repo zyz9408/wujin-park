@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151d1a">
+<meta name="description" content="雨幕中的雾津公园末班观光车。在旧车厢内自由走动，穿过九处异景，从南门离园。">
+<title>雾津公园 · 异境观光线</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2319231e'/%3E%3Cpath d='M8 32 19 13l5 9 5-9 11 19M10 36h28' stroke='%23e8ba82' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-brand" viewBox="0 0 48 48"><path d="M7 31 17 12l6 11 5-9 12 17M11 31l8-12 6 10 6-8 6 10M7 35c7-3 11 3 17 0s12 3 17 0M9 39c7-2 10 2 16 0s11 2 14 0"/><path d="M7 26V11a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v15" opacity=".65"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M7 19v2m10-2v2M4 13h16M8 6h8m-9 10h2m6 0h2"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></symbol>
+<symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="m7 6 2-3h6l2 3h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/><circle cx="12" cy="12.5" r="4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><path d="M8 6h8a3.3 3.3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zm7 0h3v14h-3z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 2.5v.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="i-replay" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1 7m-1-13v6h6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M5 13c-1-2 1-3 3-1l1 1V5a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-3 0-5-2-8-8z"/></symbol>
+</defs></svg>
+<main id="park" data-mode="boarding" aria-label="雾津公园巴士游览">
+  <div id="cover" aria-hidden="true"><img id="cover-image" src="assets/plates/boarding-rain.webp" alt=""></div>
+  <div id="viewport" aria-label="第一人称大巴车厢，可以拖动环顾和使用方向控制" tabindex="-1"></div>
+  <span id="lens-mark" aria-hidden="true" hidden></span>
+  <div class="vignette"></div>
+  <header class="mast">
+    <div class="identity"><svg class="seal"><use href="#i-brand"/></svg><div><b>雾津观光</b><small>WUJIN PARK TRANSIT</small></div></div>
+    <div class="mast-actions">
+      <button id="sound" class="tool sound" aria-pressed="true" title="切换车内广播与环境声"><svg><use href="#i-on"/></svg><span>声音已开</span></button>
+      <button id="full" class="tool square" title="切换全屏" aria-label="切换全屏"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </header>
+  <section class="boarding" aria-label="上车大厅">
+    <div class="board-text">
+      <div class="overline"><span class="ticket-no">01</span><span>园区巴士</span><i></i><span class="latin">SCENIC ROUTE</span></div>
+      <h1>异境观光线</h1>
+      <p>坐上雾津公园的末班车，<br>穿过雨幕中的九处异景，从南门离园。</p>
+      <div class="board-buttons"><button class="primary" id="depart"><svg><use href="#i-bus"/></svg><span>上车出发</span></button><button class="secondary" id="guide-start"><svg><use href="#i-map"/></svg>路线手册</button></div>
+      <div id="load-status" role="status" hidden></div>
+    </div>
+    <div class="plate-id" aria-live="polite"><div><svg><use href="#i-photo"/></svg><span>车窗影像</span><span class="latin" id="plate-count">01 / 10</span></div><strong id="plate-name">神的尸体</strong></div>
+  </section>
+  <nav id="station-strip" aria-label="查看十站车窗影像">
+    <div class="strip-title"><div class="strip-index"><h2>沿线站点</h2><div class="strip-pages" aria-label="沿线站点分页"><button id="first-five" title="第一至第五站">01–05</button><button id="last-five" title="第六至第十站">06–10</button></div></div><span class="strip-meta"><svg><use href="#i-route"/></svg><span id="route-length">十站全程</span></span></div>
+    <div id="strip-stops"></div>
+  </nav>
+  <section id="ride-hud" aria-label="游览操作" hidden>
+    <button id="rec" class="tape-counter" title="切换取景界面（V）" aria-label="切换精简取景界面（V）" aria-pressed="false"><i></i><b>REC</b><span id="counter">00:00:00</span></button>
+    <div class="live-stop"><div class="live-code"><span class="ticket-no">01</span><span id="drive-state">正在行驶</span><span class="live-km" id="drive-km"></span></div><h2 id="live-title">神的尸体</h2><div class="station-direction" id="look-side"></div></div>
+    <div id="subtitles" hidden><span>车内广播</span><p id="subtitle-text"></p></div>
+    <div class="touch-stick" id="touch-stick" role="group" aria-label="拖动摇杆移动"><i></i></div>
+    <div class="ride-dock">
+      <div id="ride-progress" aria-label="路线进度"></div>
+      <div class="ride-actions">
+        <button id="hold" title="暂停或继续行车（空格）"><svg><use href="#i-pause"/></svg><span>暂停行车</span></button>
+        <button id="focus" title="沿过道前往观景位并看向景点（F）" aria-pressed="true"><svg><use href="#i-target"/></svg><span>跟随导览</span></button>
+        <button id="guide-ride" title="路线手册（M）"><svg><use href="#i-map"/></svg><span>路线手册</span></button>
+        <button id="help" class="icon-action" title="操作说明（H）" aria-label="操作说明"><svg><use href="#i-help"/></svg></button>
+      </div>
+    </div>
+    <div id="ride-hint" role="status"></div>
+  </section>
+  <section id="arrival" hidden>
+    <div class="arrival-pass"><div class="overline"><span class="ticket-no">10</span><span>终点到站</span></div><h2>南门到了。</h2><p>这班车已驶出雾津公园。感谢一路同行。</p><div class="board-buttons"><button id="restart" class="primary"><svg><use href="#i-replay"/></svg>重新游览</button><button id="guide-end" class="secondary"><svg><use href="#i-photo"/></svg>沿途影像</button></div></div>
+  </section>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-head"><div><div class="eyebrow">WUJIN PARK TRANSIT</div><h2 id="guide-title">路线手册</h2></div><button class="close" data-close aria-label="关闭手册"><svg><use href="#i-x"/></svg></button></div>
+  <div class="guide-body"><div class="guide-map"><h3><svg><use href="#i-route"/></svg>观光专线</h3><svg id="route-map" viewBox="0 0 240 146" role="img" aria-label="按实际线路绘制的十站路线图"></svg><div class="guide-list" id="guide-list"></div></div>
+    <article class="guide-photo"><img id="field-photo" alt=""><div class="photo-info"><span class="eyebrow" id="field-no"></span><h3 id="field-name"></h3><p id="field-note"></p><div class="photo-actions"><button id="enlarge" class="inline-button"><svg><use href="#i-full"/></svg>看完整照片</button><button id="start-here" hidden><svg><use href="#i-bus"/></svg>从本站上车</button></div></div></article></div>
+</dialog>
+<dialog id="photo-dialog" aria-labelledby="photo-label"><div class="photo-top"><span id="photo-label"></span><button class="close" data-close aria-label="关闭完整照片"><svg><use href="#i-x"/></svg></button></div><img id="full-photo" alt=""></dialog>
+<dialog id="instructions" aria-labelledby="help-title"><div class="dialog-head"><div><div class="eyebrow">ON BOARD</div><h2 id="help-title">车内操作</h2></div><button class="close" data-close aria-label="关闭操作说明"><svg><use href="#i-x"/></svg></button></div><div class="howto"><p>大巴会自动开完全程，在每个景点停车留观。跟随导览时，视角会沿过道移到下一处观景位。随时走动或转头，就能接手控制。</p><dl><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>朝视线方向自由走动</dd><dt>鼠标拖动 / 方向键</dt><dd>环顾车内和窗外</dd><dt>轻点画面</dt><dd>让镜头对准所点的人物或窗外景物，片刻后恢复自动对焦</dd><dt>手机或平板</dt><dd>左下摇杆移动，拖动画面转头</dd><dt><kbd>F</kbd></dt><dd>沿过道回到观景位，重新跟随导览</dd><dt><kbd>空格</kbd></dt><dd>暂停行车，车内仍可走动</dd><dt><kbd>M</kbd></dt><dd>打开路线图和沿途原幅照片</dd></dl></div></dialog>
+<noscript>请启用 JavaScript 以登车游览。</noscript>
+<script src="three.min.js"></script>
+<script src="tour-audio.js"></script>
+<script src="choir-score.js"></script>
+<script src="pond-choir.js"></script>
+<script src="wet-road.js"></script>
+<script src="skylight.js"></script>
+<script src="world.js"></script>
+<script src="neck-fit.js"></script>
+<script src="people.js"></script>
+<script src="bus.js"></script>
+<script src="coach-exterior.js"></script>
+<script src="water.js"></script>
+<script src="living-landmarks.js"></script>
+<script src="landmarks.js"></script>
+<script src="late-organic.js"></script>
+<script src="late-rituals.js"></script>
+<script src="extra-landmarks.js"></script>
+<script src="place-detail.js"></script>
+<script src="corridor.js"></script>
+<script src="road-stories.js"></script>
+<script src="street-life.js"></script>
+<script src="puddles.js"></script>
+<script src="rain.js"></script>
+<script src="rain-garden.js"></script>
+<script src="mirror.js"></script>
+<script src="ray-light.js"></script>
+<script src="window-light.js"></script>
+<script src="optics.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,3 @@
+The clothing photographs, printed masks, photographic scenic cloth and ritual staging were made for Wujin Park.
+
+The alternate formal neighbours and the fitted hand and shoe geometry are adapted from the park's Microsoft Rocketbox / Avatar Studio character library. Attribution and the MIT licence text are included in ../people/CHARACTER-LICENSE.txt. The fitted East Asian photographic heads reuse the park's original fictional subjects.
