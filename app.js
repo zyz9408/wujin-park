@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const media = path => window.ParkMedia ? window.ParkMedia(path) : path;
   const {stops,length,pose}=ParkWorld;
+  const {t,choose,stopNote}=ParkI18n;
   const endIndex=stops.length-1;
   const pad = n => String(n).padStart(2,'0');
   const icon = id => '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>';
@@ -21,26 +22,42 @@
 
   const sound={
     enabled:true, ctx:null, all:null, master:null, ambience:null, voice:null, chime:null, active:-1, startAt:0,
-    async init() {
+    tickets:0, track:null, voices:new Map(),
+    async decode(path){
+      const res=await fetch(media(path));
+      if(!res.ok)throw Error(t('音频未能载入，请重新上车。'));
+      return this.ctx.decodeAudioData(await res.arrayBuffer());
+    },
+    loadVoice(track){
+      const path=track.file;
+      if(!this.voices.has(path)){
+        // Keep only the current and next stops decoded, even after switching languages.
+        if(this.voices.size>=2)this.voices.delete(this.voices.keys().next().value);
+        const pending=this.decode(path).catch(()=>{
+          if(this.voices.get(path)===pending)this.voices.delete(path);
+          return null;
+        });
+        this.voices.set(path,pending);
+      }
+      return this.voices.get(path);
+    },
+    async init(first) {
       if(!this.ctx) {
         const Context=window.AudioContext||window.webkitAudioContext;
-        if(!Context) throw Error('浏览器未提供音频播放功能。');
+        if(!Context) throw Error(t('浏览器未提供音频播放功能。'));
         this.ctx=new Context();this.master=this.ctx.createGain();this.master.gain.value=this.enabled?1:0;this.master.connect(this.ctx.destination);
       }
       await this.ctx.resume();
       if(!this.all) {
-        const paths=[ParkAudio.ambience,ParkAudio.chime,...ParkAudio.stops.map(s=>s.file),...fieldNames.map(x=>'assets/audio/field-'+x+'.mp3'),'assets/audio/prayer-choir.mp3'];
-        this.all=Promise.all(paths.map(async path=>{
-          const res=await fetch(media(path));
-          if(!res.ok)throw Error('音频未能载入，请重新上车。');
-          return this.ctx.decodeAudioData(await res.arrayBuffer());
-        })).catch(error=>{this.all=null;throw error;});
+        const paths=[ParkAudio.ambience,ParkAudio.chime,...fieldNames.map(x=>'assets/audio/field-'+x+'.mp3'),'assets/audio/prayer-choir.mp3'];
+        this.all=Promise.all(paths.map(path=>this.decode(path))).catch(error=>{this.all=null;throw error;});
       }
       this.buffers=await this.all;
+      this.loadVoice(ParkI18n.track(first));
     },
-    source(index,gain,at,loop=false,pan=0) {
+    source(buffer,gain,at,loop=false,pan=0) {
       const s=this.ctx.createBufferSource(),v=this.ctx.createGain();
-      s.buffer=this.buffers[index];s.loop=loop;v.gain.value=gain;
+      s.buffer=buffer;s.loop=loop;v.gain.value=gain;
       const stereo=pan&&this.ctx.createStereoPanner?this.ctx.createStereoPanner():null;
       s.connect(v);if(stereo){stereo.pan.value=pan;v.connect(stereo);stereo.connect(this.master);}else v.connect(this.master);
       s.start(at);s.onended=()=>{s.disconnect();v.disconnect();stereo?.disconnect();};return s;
@@ -69,7 +86,7 @@
       }
       const s=this.pool;
       const proximity=1-THREE.MathUtils.smoothstep(distance,1.5,54);
-      const line=this.active===2&&now-this.startAt<ParkAudio.stops[2].duration+.4;
+      const line=this.active===2&&this.track&&now-this.startAt<this.track.duration+.4;
       const strength=proximity*(line?.225:.445);
       s.volume.gain.setTargetAtTime(strength,now,.27);
       s.filter.frequency.setTargetAtTime(1450+proximity*5700,now,.22);
@@ -78,39 +95,56 @@
     },
     engine() {
       this.stopNode(this.ambience);this.active=-1;
-      this.ambience=this.source(0,.56,this.ctx.currentTime,true);
+      this.ambience=this.source(this.buffers[0],.56,this.ctx.currentTime,true);
     },
-    announce(i) {
+    async announce(i,ring=true) {
       if(!this.buffers)return;
+      const ticket=++this.tickets;
       this.stopNode(this.voice);this.stopNode(this.chime);
-      this.active=i;this.startAt=this.ctx.currentTime+.68;
-      this.chime=this.source(1,.65,this.ctx.currentTime);
-      this.voice=this.source(i+2,.98,this.startAt);
+      this.active=i;this.track=null;
+      const track=ParkI18n.track(i);
+      const buffer=await this.loadVoice(track);
+      if(ticket!==this.tickets)return;
+      this.track=track;
+      this.startAt=this.ctx.currentTime+(ring?.68:0);
+      if(ring)this.chime=this.source(this.buffers[1],.65,this.ctx.currentTime);
+      if(buffer)this.voice=this.source(buffer,.98,this.startAt);
+      else notify(t('语音不可用，继续显示字幕。'));
+      if(i<endIndex)this.loadVoice(ParkI18n.track(i+1));
+    },
+    switchLanguage(){
+      if(this.active<0)return;
+      if(!this.track||this.ctx.currentTime-this.startAt<this.track.duration){
+        this.announce(this.active,false);
+      }
     },
     incident(event){
       const index=fieldNames.indexOf(event.type);if(index<0||!this.buffers)return;
       this.stopNode(this.field);
-      this.field=this.source(2+stops.length+index,event.gain??.18,this.ctx.currentTime,false,event.side*.72);
+      this.field=this.source(this.buffers[2+index],event.gain??.18,this.ctx.currentTime,false,event.side*.72);
     },
     subtitle() {
-      if(this.active<0)return '';
-      const t=this.ctx.currentTime-this.startAt, lines=ParkAudio.stops[this.active].cues;
-      const line=lines.find(l=>t>=l.start&&t<l.end);
-      if(line)return line.text;
+      if(this.active<0)return null;
+      const elapsed=this.ctx.currentTime-this.startAt;
+      const line=this.track?.cues.find(l=>elapsed>=l.start&&elapsed<l.end);
+      if(line)return {text:line.text,sung:false};
       if(this.pool&&Math.abs(ride.d-stops[2].distance)<22){
         const cursor=(this.ctx.currentTime-this.pool.start)%this.pool.source.buffer.duration;
         const phrase=PrayerScore.cues.find(c=>cursor>=c.start&&cursor<c.end);
-        if(phrase)return '〔池畔诵唱〕　'+phrase.text;
+        if(phrase)return {text:t(phrase.text),sung:true};
       }
-      return '';
+      return null;
     },
     toggle() {
       this.enabled=!this.enabled;
       if(this.master){this.master.gain.setTargetAtTime(this.enabled?1:0,this.ctx.currentTime,.045);}
-      $('sound').setAttribute('aria-pressed',String(this.enabled));
-      $('sound').innerHTML=icon(this.enabled?'on':'off')+'<span>'+(this.enabled?'声音已开':'已静音')+'</span>';
+      this.renderButton();
     },
-    silence(){this.closeChoir();this.stopNode(this.voice);this.stopNode(this.chime);this.stopNode(this.ambience);this.stopNode(this.field);this.active=-1;}
+    renderButton(){
+      $('sound').setAttribute('aria-pressed',String(this.enabled));
+      $('sound').innerHTML=icon(this.enabled?'on':'off')+'<span>'+(this.enabled?t('声音已开'):t('已静音'))+'</span>';
+    },
+    silence(){this.tickets++;this.track=null;this.closeChoir();this.stopNode(this.voice);this.stopNode(this.chime);this.stopNode(this.ambience);this.stopNode(this.field);this.active=-1;}
   };
 
   function setMode(m) {
@@ -119,14 +153,14 @@
   }
   function boardingPlate(i) {
     selected=i;const s=stops[i];
-    $('cover-image').src=media(i===0?'assets/plates/boarding-rain.webp':s.photo);$('plate-name').textContent=s.name;$('plate-count').textContent=pad(i+1)+' / '+pad(stops.length);
+    $('cover-image').src=media(i===0?'assets/plates/boarding-rain.webp':s.photo);$('plate-name').textContent=t(s.name);$('plate-count').textContent=pad(i+1)+' / '+pad(stops.length);
     document.querySelectorAll('.station-tab').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
   }
   function showAlbum(i) {
-    album=i;const s=stops[i];$('field-photo').src=media(s.photo);$('field-photo').alt=s.name+'的车窗影像';
+    album=i;const s=stops[i];$('field-photo').src=media(s.photo);$('field-photo').alt=choose(s.name+'的车窗影像','Window view of '+t(s.name),t(s.name)+'の車窓風景',t(s.name)+' 차창 풍경');
     $('start-here').hidden=mode==='ride'||starting;
-    $('field-no').textContent='STOP '+pad(i+1)+' / '+pad(stops.length)+'　·　'+s.direction;
-    $('field-name').textContent=s.name;$('field-note').textContent=s.note;
+    $('field-no').textContent='STOP '+pad(i+1)+' / '+pad(stops.length)+' · '+t(s.direction);
+    $('field-name').textContent=t(s.name);$('field-note').textContent=stopNote(i,s.note);
     document.querySelectorAll('#guide-list button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
     drawMap();
   }
@@ -166,11 +200,11 @@
       const loaded=new Promise(resolve=>{resolveLoad=resolve;});
       T.DefaultLoadingManager.onLoad=()=>resolveLoad();
       T.DefaultLoadingManager.onError=url=>assetErrors.push(String(url).slice(0,140));
-      if(!window.ParkLandmarks||!window.ParkBus||!window.ParkExtra||!window.ParkPeople||!window.ParkCorridor)throw Error('车厢或景点资源尚未就绪。');
+      if(!window.ParkLandmarks||!window.ParkBus||!window.ParkExtra||!window.ParkPeople||!window.ParkCorridor)throw Error(t('车厢或景点资源尚未就绪。'));
       try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
-      catch{throw Error('当前浏览器无法启动 3D 画面。请用启用图形加速的 Edge 或 Chrome 打开，还可以先看路线手册。');}
+      catch{throw Error(t('当前浏览器无法启动 3D 画面。请用启用图形加速的 Edge 或 Chrome 打开，还可以先看路线手册。'));}
       renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.NoToneMapping;
-      viewport.replaceChildren(renderer.domElement);renderer.domElement.setAttribute('aria-label','实时三维车窗');
+      viewport.replaceChildren(renderer.domElement);renderer.domElement.setAttribute('aria-label',t('实时三维车窗'));
       scene=new T.Scene();camera=new T.PerspectiveCamera(63,1,.106,1430);
       camera.rotation.order='YXZ';
       environment=ParkWorld.build(scene,renderer);
@@ -198,7 +232,7 @@
       mirror=ParkMirror(T,renderer,scene,bus.group,people,bus.screen);
       optics=ParkOptics(renderer,camera,environment);
       await Promise.all([loaded,people.ready,bus.peopleReady,monuments.ready,extra.ready,corridor.ready,stories.ready,siteWorks.ready,streetLife.ready,optics?.ready]);
-      if(assetErrors.length||[monuments,extra,corridor,siteWorks].some(part=>part.errors?.length))throw Error('部分景点资源未载入，请刷新后重新上车。');
+      if(assetErrors.length||[monuments,extra,corridor,siteWorks].some(part=>part.errors?.length))throw Error(t('部分景点资源未载入，请刷新后重新上车。'));
       choir=ParkPondChoir(T,monuments.groups[2],PrayerScore);
       verges=ParkRainGarden(T,scene,ParkWorld,monuments.groups,extra.groups,corridor,environment.skyLight);
       environment.applyAtmosphere(verges.group);
@@ -253,30 +287,30 @@
         }finally{gl.deleteSync(fence);}
       }
     }
-    if(gl.isContextLost())throw Error('图形设备已断开，请刷新页面。');
+    if(gl.isContextLost())throw Error(t('图形设备已断开，请刷新页面。'));
     updateActors(0,0);renderView();
     await new Promise(done=>requestAnimationFrame(done));
   }
   async function depart(first=0,fromAisle=false) {
-    if(starting)return;starting=true;
-    const button=$('depart');button.disabled=true;button.querySelector('span').textContent='车辆准备中';
+    if(starting)return;starting=true;$('language').disabled=true;
+    const button=$('depart');button.disabled=true;button.querySelector('span').textContent=t('车辆准备中');
     $('load-status').hidden=true;
     try{
-      await Promise.all([sound.init(),initGraphics()]);
+      await Promise.all([sound.init(first),initGraphics()]);
       resetRide(first);
       // The optional aisle link starts at a reachable spot in front of the first row.
       // Only the player's starting pose changes. The ride and the passengers run as usual.
       if(fromAisle&&bus.canStand(-.222,-2.527)){
         Object.assign(player,{x:-.222,z:-2.527,yaw:2.81,pitch:-.224,auto:false});
       }
-        button.querySelector('span').textContent='正在准备车窗光影';
+        button.querySelector('span').textContent=t('正在准备车窗光影');
         await prepareView();
         lastFrame=performance.now();
         setMode('ride');sound.engine();sound.announce(first);announced=first;syncAudio();
       updateActors(0,0);updateUI();viewport.focus({preventScroll:true});
-      notify(matchMedia('(pointer:coarse)').matches?'左下摇杆走动，拖动画面环顾':'WASD 走动　·　拖动画面环顾　·　F 跟随导览',6000);
-    }catch(e){setMode('boarding');$('load-status').hidden=false;$('load-status').textContent=e.message||'车辆未能就绪，请重新上车。';console.error(e);}
-    finally{button.disabled=false;button.querySelector('span').textContent='上车出发';starting=false;}
+      notify(matchMedia('(pointer:coarse)').matches?t('左下摇杆走动，拖动画面环顾'):t('WASD 走动　·　拖动画面环顾　·　F 跟随导览'),6000);
+    }catch(e){setMode('boarding');$('load-status').hidden=false;$('load-status').textContent=t(e.message||'车辆未能就绪，请重新上车。');console.error(e);}
+    finally{$('language').disabled=false;button.disabled=false;button.querySelector('span').textContent=t('上车出发');starting=false;}
   }
   let announced=-1;
   function targetIndex() {
@@ -299,7 +333,7 @@
     const dx=xyz.x-x,dz=xyz.z-z,lx=dx*p.rx+dz*p.rz,lz=-(dx*p.dx+dz*p.dz);
     const w=xyz.weight??1;return {yaw:Math.atan2(-lx,-lz)*w,pitch:Math.atan2(xyz.y-2.57,Math.hypot(lx,lz))*w};
   }
-  function follow(){player.auto=true;notify('已跟随导览，将沿过道前往观景位。');updateUI();}
+  function follow(){player.auto=true;notify(t('已跟随导览，将沿过道前往观景位。'));updateUI();}
   function pausedToggle() {
     if(mode!=='ride')return;ride.paused=!ride.paused;updateUI();viewport.focus({preventScroll:true});
   }
@@ -399,20 +433,23 @@
   }
   function updateUI() {
     const id=activeIndex(),s=stops[id],atStop=ride.dwell>0;
-    $('drive-state').textContent=ride.paused?'行车已暂停':atStop?'到站留观':ride.next>=stops.length?'驶往南门外':'正在行驶';
+    $('drive-state').textContent=ride.paused?t('行车已暂停'):atStop?t('到站留观'):ride.next>=stops.length?t('驶往南门外'):t('正在行驶');
     $('drive-km').textContent=km(ride.d)+' km';
-    $('live-title').textContent=s.name;
+    $('live-title').textContent=t(s.name);
     const dist=stops[id].distance-ride.d;
-    $('look-side').textContent='第 '+pad(id+1)+' 站　·　'+s.direction+(dist>85?'　·　前方 '+Math.round(dist)+' 米':'');
+    const n=pad(id+1),metres=Math.round(dist);
+    const label=choose('第 '+n+' 站','Stop '+n,'第'+n+'停留所',n+'번 정류장');
+    const ahead=choose('前方 '+metres+' 米',metres+' m ahead',metres+' m 先',metres+' m 앞');
+    $('look-side').textContent=label+' · '+t(s.direction)+(dist>85?' · '+ahead:'');
     const tc=Math.floor(ride.t);$('counter').textContent=pad(Math.floor(tc/3600))+':'+pad(Math.floor(tc/60)%60)+':'+pad(tc%60);
-    $('hold').innerHTML=icon(ride.paused?'play':'pause')+'<span>'+(ride.paused?'继续行车':'暂停行车')+'</span>';
+    $('hold').innerHTML=icon(ride.paused?'play':'pause')+'<span>'+(ride.paused?t('继续行车'):t('暂停行车'))+'</span>';
     $('hold').setAttribute('aria-pressed',String(ride.paused));
     $('focus').setAttribute('aria-pressed',String(player.auto));
     $('ride-progress').querySelector('.meter-fill').style.width=(100*ride.d/length)+'%';
     $('ride-progress').querySelectorAll('.meter-mark').forEach((mark,i)=>{mark.classList.toggle('past',ride.visited.includes(i));mark.classList.toggle('current',i===id);});
-    const caption=sound.subtitle(),sung=caption.startsWith('〔池畔诵唱〕');
-    $('subtitles').firstElementChild.textContent=sung?'池畔诵唱':'车内广播';
-    $('subtitle-text').textContent=sung?caption.slice(7):caption;$('subtitles').hidden=!caption;
+    const caption=sound.subtitle();
+    $('subtitles').firstElementChild.textContent=t(caption?.sung?'池畔诵唱':'车内广播');
+    $('subtitle-text').textContent=caption?.text??'';$('subtitles').hidden=!caption;
     Object.assign(viewport.dataset,{distance:ride.d.toFixed(2),position:player.x.toFixed(3)+','+player.z.toFixed(3),view:player.yaw.toFixed(3)+','+player.pitch.toFixed(3),visited:ride.visited.map(n=>n+1).join(','),following:String(player.auto)});
   }
   function frame(now) {
@@ -431,14 +468,41 @@
   }
 
   stops.forEach((s,i)=>{
-    const tab=document.createElement('button');tab.className='station-tab';tab.setAttribute('aria-label','查看第'+(i+1)+'站'+s.name+'的车窗影像');
+    const tab=document.createElement('button');tab.className='station-tab';
     const thumb=document.createElement('img');thumb.alt='';thumb.src=media(s.thumb);
-    tab.appendChild(thumb);const label=document.createElement('span');label.innerHTML='<small>STOP '+pad(i+1)+'</small><b>'+s.name+'</b>';tab.appendChild(label);
+    tab.appendChild(thumb);
+    const label=document.createElement('span');label.innerHTML='<small>STOP '+pad(i+1)+'</small><b></b>';tab.appendChild(label);
     tab.onclick=()=>boardingPlate(i);$('strip-stops').appendChild(tab);
-    const item=document.createElement('button');item.innerHTML='<span>'+pad(i+1)+'</span>'+s.name;item.onclick=()=>showAlbum(i);$('guide-list').appendChild(item);
+    const item=document.createElement('button');item.innerHTML='<span>'+pad(i+1)+'</span><b></b>';
+    item.onclick=()=>showAlbum(i);$('guide-list').appendChild(item);
   });
-  $('route-length').textContent=km(length)+' 公里　/　约 12 分半　/　'+stops.length+' 站';
-  $('ride-progress').innerHTML='<i class="meter-line"></i><i class="meter-fill"></i>'+stops.map(s=>'<i class="meter-mark" style="left:'+(100*s.distance/length)+'%" title="'+s.name+'"></i>').join('');
+  $('ride-progress').innerHTML='<i class="meter-line"></i><i class="meter-fill"></i>'+stops.map(s=>'<i class="meter-mark" style="left:'+(100*s.distance/length)+'%"></i>').join('');
+  function renderLanguage(){
+    const tabs=$('strip-stops').children,items=$('guide-list').children;
+    const marks=$('ride-progress').querySelectorAll('.meter-mark');
+    stops.forEach((s,i)=>{
+      const name=t(s.name),n=i+1;
+      tabs[i].setAttribute('aria-label',choose('查看第'+n+'站'+name+'的车窗影像','View stop '+n+': '+name,'第'+n+'停留所「'+name+'」の車窓風景を見る',n+'번 정류장 '+name+' 차창 풍경 보기'));
+      tabs[i].querySelector('b').textContent=name;
+      items[i].querySelector('b').textContent=name;
+      marks[i].title=name;
+    });
+    const count=stops.length;
+    $('route-length').textContent=km(length)+choose(' 公里 / 约 12 分半 / '+count+' 站',' km / ~12½ min / '+count+' stops',' km / 約12分半 / 全'+count+'駅',' km / 약 12분 30초 / '+count+'곳');
+    $('plate-name').textContent=t(stops[selected].name);
+    $('depart').querySelector('span').textContent=t('上车出发');
+    sound.renderButton();
+    if(renderer)renderer.domElement.setAttribute('aria-label',t('实时三维车窗'));
+    if(mode==='ride')updateUI();
+  }
+  $('language').onchange=event=>{
+    if(!ParkI18n.set(event.target.value))return;
+    $('load-status').hidden=true;$('ride-hint').textContent='';
+    sound.switchLanguage();
+    renderLanguage();
+    if(mode==='ride')viewport.focus({preventScroll:true});
+  };
+  renderLanguage();
   function pageStrip(page){
     stripPage=page;
     document.querySelectorAll('.station-tab').forEach((b,i)=>b.hidden=Math.floor(i/5)!==stripPage);
@@ -461,9 +525,9 @@
   window.addEventListener('hashchange',linkedStop);
   linkedStop();
   $('sound').onclick=()=>sound.toggle();
-  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{if(mode==='ride')notify('当前浏览器不支持全屏。');else{$('load-status').hidden=false;$('load-status').textContent='当前浏览器不支持全屏。';}}};
+  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{if(mode==='ride')notify(t('当前浏览器不支持全屏。'));else{$('load-status').hidden=false;$('load-status').textContent=t('当前浏览器不支持全屏。');}}};
   $('guide-start').onclick=()=>openGuide(selected);$('guide-ride').onclick=()=>openGuide(activeIndex());$('guide-end').onclick=()=>openGuide(endIndex);
-  $('enlarge').onclick=()=>{$('full-photo').src=media(stops[album].photo);$('full-photo').alt=stops[album].name+'原幅照片';$('photo-label').textContent=pad(album+1)+' / '+pad(stops.length)+'　'+stops[album].name;$('photo-dialog').showModal();};
+  $('enlarge').onclick=()=>{$('full-photo').src=media(stops[album].photo);$('full-photo').alt=t(stops[album].name)+choose('原幅照片',' · Full photo','の原寸写真',' 원본 사진');$('photo-label').textContent=pad(album+1)+' / '+pad(stops.length)+'　'+t(stops[album].name);$('photo-dialog').showModal();};
   function viewfinder(){framing=!framing;root.classList.toggle('viewfinder',framing);$('rec').setAttribute('aria-pressed',String(framing));viewport.focus({preventScroll:true});}
   $('rec').onclick=viewfinder;
   $('hold').onclick=pausedToggle;$('focus').onclick=()=>{follow();viewport.focus({preventScroll:true});};
@@ -474,7 +538,7 @@
   window.addEventListener('blur',()=>{keys.clear();drag=null;stick.x=stick.y=0;});
   document.addEventListener('visibilitychange',syncAudio);
   window.addEventListener('keydown',e=>{
-    if(mode!=='ride'||anyDialog()||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(mode!=='ride'||e.target===$('language')||anyDialog()||e.altKey||e.metaKey||e.ctrlKey)return;
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keys.add(e.code);return;}
     if(e.repeat)return;
     if(e.code==='Space'&&(!e.target.closest('button')||e.target===$('hold'))){e.preventDefault();pausedToggle();}
