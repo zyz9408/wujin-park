@@ -67,7 +67,19 @@ window.ParkSkylight=function(T,horizon,sunOffset){
       float u=atan(d.z,d.x)/6.2831853-.18, v=clamp(.5+lat/3.14159265,.001,.999);
       float cloudLayer=smoothstep(.13,.32,d.y);
       vec2 skyUV=vec2(u+.004*sin(parkWind*.063)*cloudLayer,v);
-      vec3 c=texture2D(parkHorizon,skyUV).rgb;
+      // atan jumps by one turn at -X. Repeat wrapping fixes the coordinate,
+      // but the mip level also needs the shortest distance across the seam.
+      #if __VERSION__ >= 300
+        vec2 dx=dFdx(skyUV),dy=dFdy(skyUV);
+        dx.x-=floor(dx.x+.5);
+        dy.x-=floor(dy.x+.5);
+        vec3 c=textureGrad(parkHorizon,skyUV,dx,dy).rgb;
+      #else
+        // WebGL 1: sample both charts before selecting the continuous one.
+        vec3 primary=texture2D(parkHorizon,skyUV).rgb;
+        vec3 wrapped=texture2D(parkHorizon,vec2(fract(skyUV.x),v)).rgb;
+        vec3 c=mix(primary,wrapped,step(.35,abs(u+.18)));
+      #endif
       c=mix(c,texture2D(parkHorizon,vec2(.54,.978)).rgb,smoothstep(.93,.999,v));
       float value=dot(c,vec3(.213,.715,.072));
       float cosine=max(0.,dot(parkSun,d));

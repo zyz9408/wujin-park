@@ -119,6 +119,7 @@
         for(const mat of materials){
           if(treated.has(mat)||mat.isShaderMaterial||mat.fog===false)continue;
           treated.add(mat);
+          if(!renderer.capabilities.isWebGL2)mat.extensions={...mat.extensions,derivatives:true};
           const prior=mat.onBeforeCompile,priorKey=mat.customProgramCacheKey();
           mat.onBeforeCompile=function(shader,gl){
             prior.call(this,shader,gl);
@@ -155,6 +156,7 @@
       });
     }
     const skyMaterial=new T.ShaderMaterial({
+      extensions:{derivatives:true},
       side:T.BackSide,depthWrite:false,uniforms:{...skyLight.uniforms},
       vertexShader:'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:[
