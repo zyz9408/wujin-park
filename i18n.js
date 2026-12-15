@@ -123,16 +123,16 @@
   ];
   // Two translated lines correspond to the two recorded Chinese cues at each stop.
   const narration = [
-    [['First stop: Corpse of a God. Please look across the river to your right.','Above the bridge, countless roots hang from the pale mound, stretching all the way to the water.'],['第一停留所、神の亡骸。右側の川の向こうをご覧ください。','橋の上の白い巨大な丘から、無数の根が水辺まで垂れ下がっています。'],['첫 번째 정류장, 신의 시체입니다. 오른쪽 강 건너편을 보세요.','다리 위 창백한 거대한 언덕에서 수많은 뿌리가 물가까지 늘어져 있습니다.']],
-    [['Second stop: Tree of Love. Please look to your left.','Look up from the roots. Those tangled branches look like pairs of hands reaching into the mist.'],['第二停留所、愛の樹。左側をご覧ください。','根元から見上げてください。絡み合う枝は、霧へ伸びる幾組もの手のようです。'],['두 번째 정류장, 사랑의 나무입니다. 왼쪽을 보세요.','뿌리에서 위를 올려다보면 얽힌 가지들이 안개 속으로 뻗는 손처럼 보입니다.']],
-    [['Third stop: Pond of Prayer. The pond is on your right.','The figures in white hold hands on the bank. As we pass them, notice the gold on their masks.'],['第三停留所、祈りの池。池は右側です。','岸辺の白装束の人々は手をつないでいます。通り過ぎるとき、面の金色にご注目ください。'],['세 번째 정류장, 기도의 연못입니다. 연못은 오른쪽에 있습니다.','물가의 흰옷 입은 사람들이 손을 잡고 있습니다. 그들을 지나갈 때 가면의 금색을 눈여겨보세요.']],
-    [['Fourth stop: Straw Ruins. Please look toward the square on your left.','Rows of straw figures hang upside down from wooden frames. Through their outstretched arms, you can still see the distant sky.'],['第四停留所、藁の遺跡。左側の広場をご覧ください。','藁人形が木枠から何列も逆さに吊られています。広げた両腕の向こうには遠くの空が見えます。'],['네 번째 정류장, 짚의 유적입니다. 왼쪽 광장을 보세요.','짚 인형들이 나무틀에 줄지어 거꾸로 매달려 있습니다. 벌린 팔 사이로 먼 하늘이 보입니다.']],
-    [['Fifth stop: Cliff of Joined Hands. Look to your right, at the light between the two hands.','The mountain people say that each new face on the fingers means a wish has come true.'],['第五停留所、合掌崖。右側、二つの手の間の光をご覧ください。','山の人々は、指に顔が一つ増えるたび、願いが一つ叶うと言います。'],['다섯 번째 정류장, 합장의 절벽입니다. 오른쪽 두 손 사이의 빛을 보세요.','산 사람들은 손가락에 얼굴이 하나 늘 때마다 소원 하나가 이루어진다고 합니다.']],
-    [['Sixth stop: Floating Face Ferry. Please look at the water to your left.','Two rows of white masks guide the ferry. The ferryman will only set off once the people in the water have taken a breath.'],['第六停留所、浮面の渡し。左側の水面をご覧ください。','二列の白い面が渡し船を導きます。船頭は水の中の人々が息継ぎするまで船を出しません。'],['여섯 번째 정류장, 떠오른 얼굴의 나루입니다. 왼쪽 수면을 보세요.','흰 가면 두 줄이 나룻배의 길을 안내합니다. 뱃사공은 물속 사람들이 숨을 돌려야 배를 띄웁니다.']],
-    [['Seventh stop: Garden of Human Cocoons. Please look at the drying racks to your right.','When the wind comes down from the mountains, the cocoons all sway to one side. Notice the one nearest the road.'],['第七停留所、人繭園。右側の干し棚をご覧ください。','山から風が吹くと、繭はすべて同じ方向に揺れます。道路に一番近い繭にご注目ください。'],['일곱 번째 정류장, 인간 고치 정원입니다. 오른쪽 건조대를 보세요.','산에서 바람이 불면 고치가 모두 한쪽으로 흔들립니다. 도로에 가장 가까운 고치를 유심히 보세요.']],
-    [['Eighth stop: Family Portrait. The photo platform is on your left.','Those of you by the windows will be in the picture, too. Please keep smiling until you hear the shutter.'],['第八停留所、家族写真。撮影台は左側です。','窓際の皆様も写真に写ります。シャッター音が聞こえるまで、笑顔のままでいてください。'],['여덟 번째 정류장, 가족사진입니다. 촬영대는 왼쪽에 있습니다.','창가에 계신 분들도 사진에 찍힙니다. 셔터 소리가 들릴 때까지 미소를 지어 주세요.']],
-    [['Ninth stop: Farewell Ridge. Please look at the hillside to your right.','As the greeters bow, the faces they hold in their white gloves will still be looking at you.'],['第九停留所、見送りの嶺。右側の斜面をご覧ください。','見送り人がお辞儀をするとき、白い手袋で捧げ持つ顔は、なおも皆様を見つめています。'],['아홉 번째 정류장, 배웅의 고개입니다. 오른쪽 산비탈을 보세요.','배웅객들이 인사할 때 흰 장갑에 받쳐 든 얼굴은 여전히 여러분을 바라보고 있습니다.']],
-    [['The park exit lies ahead. We are about to pass through the old gate.','This concludes our tour. Thank you for riding with us, and have a safe journey home.'],['前方は公園の出口です。まもなく古い門をくぐります。','今回のツアーはこれで終了です。ご乗車ありがとうございました。どうぞお気をつけてお帰りください。'],['앞은 공원 출구입니다. 곧 낡은 문을 통과합니다.','이것으로 관광을 마치겠습니다. 함께해 주셔서 감사합니다. 안전한 귀갓길 되세요.']]
+    [['First stop: Corpse of a God. Please look across the river to your right.','Above the bridge, countless roots hang from the pale mound, stretching all the way to the water.'],['最初は、神の亡骸です。右側の川の向こうをご覧ください。','橋の上の白い巨大な丘から、無数の根が水辺まで垂れ下がっています。'],['첫 번째 정류장, 신의 시체입니다. 오른쪽 강 건너편을 보세요.','다리 위 창백한 거대한 언덕에서 수많은 뿌리가 물가까지 늘어져 있습니다.']],
+    [['Second stop: Tree of Love. Please look to your left.','Look up from the roots. Those tangled branches look like pairs of hands reaching into the mist.'],['次は、愛の樹です。左側をご覧ください。','根元から見上げてください。絡み合う枝は、霧へ伸びる幾組もの手のようです。'],['두 번째 정류장, 사랑의 나무입니다. 왼쪽을 보세요.','뿌리에서 위를 올려다보면 얽힌 가지들이 안개 속으로 뻗는 손처럼 보입니다.']],
+    [['Third stop: Pond of Prayer. The pond is on your right.','The figures in white hold hands on the bank. As we pass them, notice the gold on their masks.'],['次は、祈りの池です。池は右側です。','岸辺の白装束の人々は手をつないでいます。通り過ぎるとき、面の金色にご注目ください。'],['세 번째 정류장, 기도의 연못입니다. 연못은 오른쪽에 있습니다.','물가의 흰옷 입은 사람들이 손을 잡고 있습니다. 그들을 지나갈 때 가면의 금색을 눈여겨보세요.']],
+    [['Fourth stop: Straw Ruins. Please look toward the square on your left.','Rows of straw figures hang upside down from wooden frames. Through their outstretched arms, you can still see the distant sky.'],['次は、藁の遺跡です。左側の広場をご覧ください。','藁人形が木枠から何列も逆さに吊られています。広げた両腕の向こうには遠くの空が見えます。'],['네 번째 정류장, 짚의 유적입니다. 왼쪽 광장을 보세요.','짚 인형들이 나무틀에 줄지어 거꾸로 매달려 있습니다. 벌린 팔 사이로 먼 하늘이 보입니다.']],
+    [['Fifth stop: Cliff of Joined Hands. Look to your right, at the light between the two hands.','The mountain people say that each new face on the fingers means a wish has come true.'],['次は、合掌崖です。右側、二つの手の間の光をご覧ください。','山の人々は、指に顔が一つ増えるたび、願いが一つ叶うと言います。'],['다섯 번째 정류장, 합장의 절벽입니다. 오른쪽 두 손 사이의 빛을 보세요.','산 사람들은 손가락에 얼굴이 하나 늘 때마다 소원 하나가 이루어진다고 합니다.']],
+    [['Sixth stop: Floating Face Ferry. Please look at the water to your left.','Two rows of white masks guide the ferry. The ferryman will only set off once the people in the water have taken a breath.'],['次は、浮面の渡しです。左側の水面をご覧ください。','二列の白い面が渡し船を導きます。船頭は水の中の人々が息継ぎするまで船を出しません。'],['여섯 번째 정류장, 떠오른 얼굴의 나루입니다. 왼쪽 수면을 보세요.','흰 가면 두 줄이 나룻배의 길을 안내합니다. 뱃사공은 물속 사람들이 숨을 돌려야 배를 띄웁니다.']],
+    [['Seventh stop: Garden of Human Cocoons. Please look at the drying racks to your right.','When the wind comes down from the mountains, the cocoons all sway to one side. Notice the one nearest the road.'],['次は、人繭園です。右側の干し棚をご覧ください。','山から風が吹くと、繭はすべて同じ方向に揺れます。道路に一番近い繭にご注目ください。'],['일곱 번째 정류장, 인간 고치 정원입니다. 오른쪽 건조대를 보세요.','산에서 바람이 불면 고치가 모두 한쪽으로 흔들립니다. 도로에 가장 가까운 고치를 유심히 보세요.']],
+    [['Eighth stop: Family Portrait. The photo platform is on your left.','Those of you by the windows will be in the picture, too. Please keep smiling until you hear the shutter.'],['次は、家族写真です。撮影台は左側です。','窓際の皆様も写真に写ります。シャッター音が聞こえるまで、笑顔のままでいてください。'],['여덟 번째 정류장, 가족사진입니다. 촬영대는 왼쪽에 있습니다.','창가에 계신 분들도 사진에 찍힙니다. 셔터 소리가 들릴 때까지 미소를 지어 주세요.']],
+    [['Ninth stop: Farewell Ridge. Please look at the hillside to your right.','As the greeters bow, the faces they hold in their white gloves will still be looking at you.'],['次は、見送りの嶺です。右側の斜面をご覧ください。','見送り人がお辞儀をするとき、白い手袋で捧げ持つ顔は、なおも皆様を見つめています。'],['아홉 번째 정류장, 배웅의 고개입니다. 오른쪽 산비탈을 보세요.','배웅객들이 인사할 때 흰 장갑에 받쳐 든 얼굴은 여전히 여러분을 바라보고 있습니다.']],
+    [['The park exit lies ahead. We are about to pass through the old gate.','This concludes our tour. Thank you for riding with us, and have a safe journey home.'],['前方は公園の出口です。まもなく古い門をくぐります。','今回のツアーはこれで終了です。ご乗車ありがとうございました。どうぞお気をつけてお帰りください。'],['앞쪽은 공원 출구입니다. 곧 낡은 문을 통과합니다.','이것으로 관광을 마치겠습니다. 함께해 주셔서 감사합니다. 안전한 귀갓길 되세요.']]
   ];
   const table = new Map([...strings,...stations].map(row=>[row[0],row.slice(1)]));
   let current = 'zh-CN';
@@ -170,9 +170,9 @@
   function stopNote(i,original){return index()<0?original:notes[i][index()];}
   // Speech lengths in seconds, excluding the 130 ms lead-in and 430 ms gaps.
   const lengths = {
-    "en-US": [[3.865, 4.83], [3.021, 4.9], [3.083, 5.117], [3.79, 7.181], [5.289, 4.513], [4.268, 6.162], [4.855, 5.897], [3.905, 5.335], [3.736, 4.626], [3.758, 4.407]],
-    "ja-JP": [[4.652, 4.655], [3.492, 5.124], [3.41, 6.588], [4.227, 6.647], [5.43, 5.143], [4.609, 7.048], [4.197, 6.768], [4.253, 5.725], [4.289, 6.016], [3.921, 6.63]],
-    "ko-KR": [[5.61, 5.128], [4.411, 5.383], [5.259, 7.432], [4.883, 6.442], [6.358, 5.397], [5.522, 7.396], [5.697, 7.16], [5.494, 6.311], [5.4, 6.275], [4.388, 7.047]]
+    "en-US": [[7.255, 7.658], [4.584, 7.876], [4.299, 8.142], [6.401, 9.443], [7.343, 6.057], [8.059, 9.267], [7.973, 8.571], [5.124, 7.018], [6.508, 6.31], [6.28, 5.362]],
+    "ja-JP": [[6.714, 6.567], [4.954, 7.025], [6.396, 8.99], [5.645, 9.871], [8.219, 7.063], [5.835, 10.119], [6.682, 8.866], [6.01, 8.004], [5.278, 7.824], [5.866, 8.682]],
+    "ko-KR": [[6.102, 6.036], [4.555, 6.122], [5.826, 7.943], [4.967, 7.131], [7.272, 5.975], [6.206, 8.275], [6.064, 7.805], [8.093, 6.452], [5.916, 6.393], [6.751, 7.178]]
   };
   function track(i){
     // Original MP3 filenames follow the old route order, so use their manifest.
@@ -181,7 +181,7 @@
     const [first,second]=narration[i][index()];
     const end=.13+a, start=end+.43;
     return {
-      file:'assets/audio/'+current.slice(0,2)+'/guide-'+String(i+1).padStart(2,'0')+'.mp3',
+      file:'assets/audio/'+current.slice(0,2)+'/guide-'+String(i+1).padStart(2,'0')+'.mp3?v=fish15',
       duration:start+b+.43,
       cues:[{start:.13,end,text:first},{start,end:start+b,text:second}]
     };
